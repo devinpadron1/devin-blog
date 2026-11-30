@@ -17,18 +17,20 @@
   h2 { font-size: 15px; font-weight: 600; margin: 0 0 18px; }
 
   /* A chip outline with evenly spaced pins on all four sides, holding all the work. */
-  .chip { position: relative; border: 2px solid var(--foreground); border-radius: 8px; padding: 12px; margin: 0 6px 8px; }
+  .chip { position: relative; border: 2px solid var(--foreground); border-radius: 8px; margin: 0 6px 8px; --pad: 12px; --gap: 3px;
+    /* Extra top/bottom padding offsets the user column, so the chip is square too. */
+    padding: calc(var(--pad) + (14px + var(--gap)) / 2) var(--pad); }
   .chip::before, .chip::after { content: ""; position: absolute; pointer-events: none; --pin: transparent 5px, var(--muted-foreground) 5px 9px, transparent 9px; }
   .chip::before { inset: -8px 10px; background: linear-gradient(90deg, var(--pin)) left top / 14px 6px round no-repeat, linear-gradient(90deg, var(--pin)) left bottom / 14px 6px round no-repeat; }
   .chip::after { inset: 10px -8px; background: linear-gradient(var(--pin)) left top / 6px 14px no-repeat round, linear-gradient(var(--pin)) right top / 6px 14px no-repeat round; }
 
   /* Both GPUs get the same 8x8 grid; empty rows have no user. */
-  .rows { display: grid; gap: 5px; }
-  .row { display: grid; grid-template-columns: 14px repeat(8, 1fr); gap: 3px; height: 20px; align-items: center; }
-  .row svg { width: 14px; height: 16px; fill: var(--foreground); transition: fill .2s; }
+  .rows { display: grid; gap: var(--gap); }
+  .row { display: grid; grid-template-columns: 14px repeat(8, minmax(0, 1fr)); gap: var(--gap); align-items: center; }
+  .row svg { width: 14px; height: min(16px, 3.2vw); fill: var(--foreground); transition: fill .2s; }
   /* Green user = served: all 8 tokens are done. */
   .row.served svg { fill: var(--success); }
-  .cell { position: relative; height: 20px; border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent); border-radius: 3px; }
+  .cell { position: relative; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent); border-radius: 3px; }
   /* The next block fills in dimly, then turns solid once the token is done. */
   .cell::after { content: ""; position: absolute; inset: -1px; border-radius: 3px; background: var(--success); transform: scaleX(var(--p, 0)); transform-origin: left; opacity: .4; }
   .cell.on::after { transform: none; opacity: 1; }
@@ -36,8 +38,7 @@
   @media (max-width: 520px) {
     body { font-size: 12px; }
     .cols { gap: 14px; }
-    .chip { padding: 8px; }
-    .row { gap: 2px; }
+    .chip { --pad: 8px; --gap: 2px; }
     h2 { font-size: 14px; }
   }
 </style>
