@@ -13,6 +13,8 @@
   html { background: transparent; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 4px 0; background: transparent; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 15px; line-height: 1.5; color: var(--foreground); }
+  /* At 504px the blocks are 20px squares; wider pages must not stretch them. */
+  #app { max-width: 504px; margin: 0 auto; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
   h2 { font-size: 15px; font-weight: 600; margin: 0 0 18px; }
 
@@ -24,11 +26,11 @@
 
   /* Both GPUs get the same 8x8 grid; empty rows have no user. */
   .rows { display: grid; gap: 5px; }
-  .row { display: grid; grid-template-columns: 14px repeat(8, 1fr); gap: 3px; height: 20px; align-items: center; }
-  .row svg { width: 14px; height: 16px; fill: var(--foreground); transition: fill .2s; }
+  .row { display: grid; grid-template-columns: 14px repeat(8, minmax(0, 1fr)); gap: 3px; align-items: center; }
+  .row svg { width: 14px; height: min(16px, 3.2vw); fill: var(--foreground); transition: fill .2s; }
   /* Green user = served: all 8 tokens are done. */
   .row.served svg { fill: var(--success); }
-  .cell { position: relative; height: 20px; border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent); border-radius: 3px; }
+  .cell { position: relative; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent); border-radius: 3px; }
   /* The next block fills in dimly, then turns solid once the token is done. */
   .cell::after { content: ""; position: absolute; inset: -1px; border-radius: 3px; background: var(--success); transform: scaleX(var(--p, 0)); transform-origin: left; opacity: .4; }
   .cell.on::after { transform: none; opacity: 1; }
