@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Low latency vs high throughput</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light dark; --foreground: #1c1c1c; --muted-foreground: #6b6b66; --success: #2f6b3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --foreground: #e8e6e1; --muted-foreground: #9a9890; --success: #7fbf8e; }
+  }
+  html { background: transparent; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 4px 0; background: transparent; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 15px; line-height: 1.5; color: var(--foreground); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 18px; }
+
+  /* A chip outline with evenly spaced pins on all four sides, holding all the work. */
+  .chip { position: relative; border: 2px solid var(--foreground); border-radius: 8px; padding: 12px; margin: 0 6px 8px; }
+  .chip::before, .chip::after { content: ""; position: absolute; pointer-events: none; --pin: transparent 5px, var(--muted-foreground) 5px 9px, transparent 9px; }
+  .chip::before { inset: -8px 10px; background: linear-gradient(90deg, var(--pin)) left top / 14px 6px round no-repeat, linear-gradient(90deg, var(--pin)) left bottom / 14px 6px round no-repeat; }
+  .chip::after { inset: 10px -8px; background: linear-gradient(var(--pin)) left top / 6px 14px no-repeat round, linear-gradient(var(--pin)) right top / 6px 14px no-repeat round; }
+
+  /* Both GPUs get the same 8x8 grid; empty rows have no user. */
+  .rows { display: grid; gap: 5px; }
+  .row { display: grid; grid-template-columns: 14px repeat(8, 1fr); gap: 3px; height: 20px; align-items: center; }
+  .row svg { width: 14px; height: 16px; fill: var(--foreground); transition: fill .2s; }
+  /* Green user = served: all 8 tokens are done. */
+  .row.served svg { fill: var(--success); }
+  .cell { position: relative; height: 20px; border: 1px solid color-mix(in srgb, var(--muted-foreground) 45%, transparent); border-radius: 3px; }
+  /* The next block fills in dimly, then turns solid once the token is done. */
+  .cell::after { content: ""; position: absolute; inset: -1px; border-radius: 3px; background: var(--success); transform: scaleX(var(--p, 0)); transform-origin: left; opacity: .4; }
+  .cell.on::after { transform: none; opacity: 1; }
+
+  @media (max-width: 520px) {
+    body { font-size: 12px; }
+    .cols { gap: 14px; }
+    .chip { padding: 8px; }
+    .row { gap: 2px; }
+    h2 { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="cols">
+    <section>
+      <h2>Low latency</h2>
+      <div class="chip">
+        <div class="rows" data-users="1"></div>
+      </div>
+    </section>
+    <section>
+      <h2>High throughput</h2>
+      <div class="chip">
+        <div class="rows" data-users="8"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  // Illustrative numbers: a batch of 8 takes 2x as long per step, not 8x.
+  const END = 4, HOLD = 3, STEP = [0.25, 0.5], TOKENS = 8;
+  const START = 0;
+  const person = '<svg viewBox="0 0 14 16" aria-hidden="true"><circle cx="7" cy="4" r="3.5"/><path d="M0 16a7 7 0 0 1 14 0z"/></svg>';
+  const cells = '<div class="cell"></div>'.repeat(8);
+  const lanes = [...document.querySelectorAll(".rows")].map((box) => {
+    const users = Number(box.dataset.users);
+    box.innerHTML = `<div class="row">${person}${cells}</div>`.repeat(users) +
+      `<div class="row"><i></i>${cells}</div>`.repeat(8 - users);
+    return [...box.children].slice(0, users).map((r) => [...r.querySelectorAll(".cell")]);
+  });
+
+  function draw(t) {
+    const now = Math.min(t, END);
+    lanes.forEach((rows, i) => {
+      // Each finished step gives every user in the group one token.
+      const steps = Math.min(Math.floor(now / STEP[i]), TOKENS);
+      const part = (now % STEP[i]) / STEP[i];
+      rows.forEach((row) => row[0].parentElement.classList.toggle("served", steps === TOKENS));
+      rows.forEach((row) => row.forEach((c, n) => {
+        c.classList.toggle("on", n < steps);
+        c.style.setProperty("--p", n === steps ? part : 0);
+      }));
+    });
+  }
+
+  // Loops on its own; shows the finished result if the reader prefers no motion.
+  let t = START, last = null;
+  function frame(ts) {
+    if (last !== null) t += Math.min((ts - last) / 1000, 0.1);
+    last = ts;
+    if (t >= END + HOLD) t = 0;
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) draw(END);
+  else requestAnimationFrame(frame);
+</script>
+</body>
+</html>
