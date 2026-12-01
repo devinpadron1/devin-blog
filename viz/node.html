@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A node</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light dark; --foreground: #1c1c1c; --muted-foreground: #6b6b66; --success: #2f6b3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --foreground: #e8e6e1; --muted-foreground: #9a9890; --success: #7fbf8e; }
+  }
+  html { background: transparent; }
+  body { margin: 0; padding: 4px 0; background: transparent; }
+  svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 15px; }
+  text { fill: var(--foreground); text-anchor: middle; }
+  .dim { fill: var(--muted-foreground); }
+  .sub { font-size: 11px; }
+  .line { fill: none; stroke: var(--muted-foreground); stroke-width: 1.5; }
+  .dot { fill: none; stroke: var(--foreground); stroke-width: 1.5; }
+  .node { fill: var(--success); fill-opacity: .14; stroke: var(--success); stroke-width: 2.5; }
+  .name { fill: var(--success); font-weight: 600; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 440 204" role="img" aria-label="A node multiplies each input by its weight, adds up the results, adds a bias, and returns one output.">
+  <text class="dim" x="50" y="20">inputs</text>
+  <text class="dim" x="125" y="20">weights</text>
+  <text class="name" x="240" y="20">node</text>
+  <text class="dim" x="394" y="20">output</text>
+
+  <path class="line" d="M65.3 64.8 185.6 102.8M66 120H183M65.3 175.2 185.6 137.2"/>
+  <path class="line" d="M297 120H377M370 114.5l7 5.5-7 5.5"/>
+
+  <g class="dot"><circle cx="50" cy="60" r="16"/><circle cx="50" cy="120" r="16"/><circle cx="50" cy="180" r="16"/><circle cx="394" cy="120" r="16"/></g>
+  <text x="50" y="64">x<tspan class="sub" dy="3">1</tspan></text>
+  <text x="50" y="124">x<tspan class="sub" dy="3">2</tspan></text>
+  <text x="50" y="184">x<tspan class="sub" dy="3">3</tspan></text>
+  <text x="394" y="124">y</text>
+
+  <text x="125" y="72">w<tspan class="sub" dy="3">1</tspan></text>
+  <text x="125" y="110">w<tspan class="sub" dy="3">2</tspan></text>
+  <text x="125" y="147">w<tspan class="sub" dy="3">3</tspan></text>
+
+  <circle class="node" cx="240" cy="120" r="56"/>
+  <text x="240" y="125">sum + bias</text>
+</svg>
+</body>
+</html>
